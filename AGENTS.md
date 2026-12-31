@@ -36,7 +36,7 @@ integration. Run the organization check after the pointer update.
 - `make vuln`: reachable-vulnerability scan (govulncheck; needs the network).
   `make package` runs it first and stops on a finding. `make vulncheck` is
   its earlier name and still works.
-- Go 1.27.4+ is required (`go.mod`): the release is built with a toolchain whose
+- Go 1.27.5+ is required (`go.mod`): the release is built with a toolchain whose
   standard library carries the current security fixes. `os.Root.Rename` (anchored
   attachment replacement) is what first needed 1.25.
 - `make build-all`: darwin/arm64, linux/amd64, linux/arm64, windows/amd64.
