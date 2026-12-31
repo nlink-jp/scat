@@ -27,7 +27,7 @@ PLATFORMS := darwin/arm64 linux/amd64 linux/arm64 windows/amd64
 ## build: Build binary for the current OS/Arch → dist/scat
 build:
 	@mkdir -p $(OUTPUT_DIR)
-	go build $(LDFLAGS) -o $(OUTPUT_DIR)/$(BINARY) .
+	go build -trimpath $(LDFLAGS) -o $(OUTPUT_DIR)/$(BINARY) .
 	@scripts/codesign-darwin.sh $(OUTPUT_DIR)/$(BINARY) "$(CODESIGN_IDENTITY)"
 
 ## build-all: Cross-compile for all target platforms
@@ -35,7 +35,7 @@ build-all:
 	@mkdir -p $(OUTPUT_DIR)
 	@for p in $(PLATFORMS); do os=$${p%/*}; arch=$${p#*/}; \
 		ext=""; [ "$$os" = windows ] && ext=".exe"; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build $(LDFLAGS) -o $(OUTPUT_DIR)/$(BINARY)-$$os-$$arch$$ext . ; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath $(LDFLAGS) -o $(OUTPUT_DIR)/$(BINARY)-$$os-$$arch$$ext . ; \
 	done
 	@scripts/codesign-darwin.sh $(OUTPUT_DIR)/$(BINARY)-darwin-arm64 "$(CODESIGN_IDENTITY)" "$(BINARY)"
 
@@ -115,6 +115,7 @@ verify-release:
 		if [ "$$got" != "$$want" ]; then \
 			echo "verify-release: FAIL — $$f holds $$got; expected $$want"; exit 1; fi; \
 	done
+	@scripts/verify-build-paths.py "$(OUTPUT_DIR)" "$(VERSION)"
 	@echo "verify-release: OK ($(VERSION), notarized, unpacks, runs, reports its version, clean linux archives)"
 
 ## test: Run the test suite
